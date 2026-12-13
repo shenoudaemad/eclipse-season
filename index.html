@@ -46,6 +46,11 @@ h1 span{color:var(--acc)}
 .stat dd small{font-size:11px;color:var(--dim);font-weight:400}
 .grid{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start;margin-top:16px}
 @media(max-width:860px){.grid{grid-template-columns:1fr}}
+.presets{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 12px}
+.presets button{border:1px solid var(--line);background:var(--panel2);color:var(--dim);
+  border-radius:8px;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer}
+.presets button:hover{color:var(--ink);border-color:var(--acc)}
+.presets button.on{color:#070b12;background:var(--acc);border-color:var(--acc);font-weight:600}
 .ctl{margin-bottom:11px}
 .ctl label{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--dim);margin-bottom:4px}
 .ctl label b{color:var(--ink);font-weight:600}
@@ -113,6 +118,7 @@ button.act:hover{border-color:var(--acc);color:var(--acc)}
 <div class="grid">
   <div class="panel">
     <h2 id="t-inputs">التصميم</h2>
+    <div class="presets" id="presets"></div>
     <div id="controls"></div>
   </div>
   <div class="panel">
@@ -247,6 +253,25 @@ function buildControls(){
       state[c.k] = parseFloat(input.value);
       render();
     });
+  });
+}
+
+function buildPresets(){
+  var host = $('presets');
+  if (!host) return;
+  host.innerHTML = '';
+  PRESETS.forEach(function(pr){
+    var b = document.createElement('button');
+    b.textContent = pr[lang];
+    b.addEventListener('click', function(){
+      Object.keys(E.DEFAULTS).forEach(function(k){ state[k] = E.DEFAULTS[k]; });
+      Object.keys(pr.p).forEach(function(k){ state[k] = pr.p[k]; });
+      CONTROLS.forEach(function(c){ var el = $('c-' + c.k); if (el) el.value = state[c.k]; });
+      Array.prototype.forEach.call(host.children, function(x){ x.classList.remove('on'); });
+      b.classList.add('on');
+      render();
+    });
+    host.appendChild(b);
   });
 }
 
@@ -476,6 +501,7 @@ function applyLang(){
     li.textContent = t;
     ul.appendChild(li);
   });
+  buildPresets();
   render();
 }
 
