@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eclipse-season · موسم الكسوف</title>
+<meta name="description" content="قمر صناعي صغير في مدار ٥٥٠ كم: هل هيعيش سنة كاملة؟ الطاقة والحرارة والكسوف في محاكاة سنة كاملة.">
+<style>
+:root{
+  --bg:#070b12; --panel:#101822; --panel2:#15202c; --line:#22303f;
+  --ink:#e9eff7; --dim:#8ea3b8; --acc:#5ac8fa; --good:#3ddc97;
+  --warn:#ffc247; --bad:#ff6b6b; --heat:#ff9f45;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:radial-gradient(1300px 700px at 75% -15%,#12202f 0%,var(--bg) 60%) no-repeat,var(--bg);
+  color:var(--ink);font-family:"Segoe UI",Tahoma,system-ui,-apple-system,sans-serif;
+  line-height:1.55;-webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1120px;margin:0 auto;padding:26px 18px 60px}
+header{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;justify-content:space-between;margin-bottom:18px}
+h1{font-size:clamp(23px,3.6vw,34px);margin:0 0 6px;letter-spacing:-.5px}
+h1 span{color:var(--acc)}
+.lede{margin:0;color:var(--dim);max-width:66ch;font-size:15px}
+#lang{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;
+  padding:7px 16px;font:inherit;font-size:13px;cursor:pointer}
+#lang:hover{border-color:var(--acc);color:var(--acc)}
+.num{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.verdictbox{display:grid;grid-template-columns:1.15fr 1fr;gap:16px;margin-bottom:16px}
+@media(max-width:860px){.verdictbox{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.panel h2{font-size:12.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--dim);margin:0 0 12px;font-weight:600}
+.answer{font-size:clamp(30px,4.6vw,46px);font-weight:700;line-height:1.1;letter-spacing:-1px;margin:0 0 6px}
+.answer.ok{color:var(--good)}
+.answer.bad{color:var(--bad)}
+.answer small{font-size:.42em;font-weight:500;color:var(--dim);letter-spacing:0;display:block;margin-top:6px}
+.pill{display:inline-block;font-size:13px;padding:5px 12px;border-radius:999px;border:1px solid;margin-top:4px}
+.p-ok{color:var(--good);border-color:#245c45;background:#0f2a20}
+.p-warn{color:var(--warn);border-color:#5c4a1f;background:#2a2410}
+.p-bad{color:var(--bad);border-color:#5c2626;background:#2a1414}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:14px}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.stat dt{font-size:11.5px;color:var(--dim);margin:0 0 3px}
+.stat dd{margin:0;font-size:18px;font-weight:600}
+.stat dd small{font-size:11px;color:var(--dim);font-weight:400}
+.grid{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start;margin-top:16px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.ctl{margin-bottom:11px}
+.ctl label{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--dim);margin-bottom:4px}
+.ctl label b{color:var(--ink);font-weight:600}
+.ctl input[type=range]{width:100%;accent-color:var(--acc);margin:0}
+canvas{width:100%;display:block;border-radius:10px}
+.chart .cap{font-size:12px;color:var(--dim);margin:7px 2px 0}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--dim);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-inline-end:5px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:start;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:600;font-size:12px}
+td.n{white-space:nowrap}
+.why{margin-top:16px;font-size:13.5px;color:var(--dim)}
+.why b{color:var(--ink)}
+.notes{margin-top:18px;font-size:13px;color:var(--dim)}
+.notes h2{color:var(--ink);font-size:15px;margin:0 0 8px}
+.notes ul{margin:0;padding-inline-start:18px}
+.notes li{margin-bottom:6px}
+footer{margin-top:24px;font-size:12px;color:#64798f;border-top:1px solid var(--line);padding-top:14px}
+a{color:var(--acc)}
+button.act{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:9px;
+  padding:8px 14px;font:inherit;font-size:13px;cursor:pointer}
+button.act:hover{border-color:var(--acc);color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>eclipse-season <span>·</span> <span id="t-title">موسم الكسوف</span></h1>
+    <p class="lede" id="t-lede">قمر صناعي صغير في مدار ٥٥٠ كم. في موسم الكسوف بيدخل ظل الأرض ٣٥ دقيقة كل دورة: البطارية بتنزل، والحرارة بتنزل، والسخانات بتسحب من نفس البطارية. السؤال: هيعيش سنة كاملة، ولا هيموت في يونيو؟</p>
+  </div>
+  <button id="lang">English</button>
+</header>
+
+<div class="verdictbox">
+  <div class="panel">
+    <div class="answer" id="verdict">–</div>
+    <div class="pill" id="verdict-pill">–</div>
+    <dl class="stats">
+      <div class="stat"><dt id="t-soc">أقل شحن في السنة</dt><dd><span id="v-soc" class="num">–</span> <small>%</small></dd></div>
+      <div class="stat"><dt id="t-temp">أبرد نقطة</dt><dd><span id="v-tmin" class="num">–</span> <small>°C</small></dd></div>
+      <div class="stat"><dt id="t-tempmax">أسخن نقطة</dt><dd><span id="v-tmax" class="num">–</span> <small>°C</small></dd></div>
+      <div class="stat"><dt id="t-day">اليوم اللي بيفشل فيه</dt><dd><span id="v-day" class="num">–</span></dd></div>
+    </dl>
+  </div>
+  <div class="panel">
+    <h2 id="t-size">أصغر تصميم بيعيش</h2>
+    <table>
+      <thead><tr><th id="t-th1">المتغير</th><th id="t-th2">الحد الأدنى</th><th id="t-th3">عندك</th></tr></thead>
+      <tbody id="sizebody"></tbody>
+    </table>
+    <div class="why" id="why"></div>
+    <button class="act" id="recompute" style="margin-top:10px" hidden>–</button>
+  </div>
+</div>
+
+<div class="panel chart">
+  <h2 id="t-year">السنة كلها</h2>
+  <canvas id="c1" height="330"></canvas>
+  <div class="legend" id="legend"></div>
+  <div class="cap" id="t-cap1">الشحن (أزرق) والحرارة (برتقالي) على ٣٦٥ يوم. المناطق الغامقة مواسم كسوف طويلة.</div>
+</div>
+
+<div class="grid">
+  <div class="panel">
+    <h2 id="t-inputs">التصميم</h2>
+    <div id="controls"></div>
+  </div>
+  <div class="panel">
+    <h2 id="t-week">أصعب أسبوع</h2>
+    <canvas id="c2" height="260"></canvas>
+    <div class="cap" id="t-cap2">الشحن والحرارة في الأسبوع اللي فيه أقل شحن، ساعة بساعة.</div>
+  </div>
+</div>
+
+<div class="notes">
+  <h2 id="t-limits">الحدود الصادقة</h2>
+  <ul id="limits-list"></ul>
+</div>
+
+<footer>
+  <span id="t-foot">مشروع مفتوح المصدر · <a href="https://github.com/shenoudaemad/eclipse-season">الكود على GitHub</a> · رخصة MIT</span>
+</footer>
+</div>
+<script src="model.js"></script>
+<script>
+(function(){
+'use strict';
+var E = window.EclipseSeason;
+var $ = function(id){ return document.getElementById(id); };
+var lang = 'ar';
+
+var I18N = {
+  ar: {
+    title:'موسم الكسوف', lang:'English', dir:'rtl',
+    lede:'قمر صناعي صغير في مدار ٥٥٠ كم. في موسم الكسوف بيدخل ظل الأرض ٣٥ دقيقة كل دورة: البطارية بتنزل، والحرارة بتنزل، والسخانات بتسحب من نفس البطارية. السؤال: هيعيش سنة كاملة، ولا هيموت في يونيو؟',
+    yes:'بينجو', no:'بيموت',
+    yesSub:'سنة كاملة، وأصعب لحظة يوم {d}', noSub:'بيفشل يوم {d}',
+    soc:'أقل شحن في السنة', temp:'أبرد نقطة', tempmax:'أسخن نقطة', day:'اليوم اللي بيفشل فيه',
+    size:'أصغر تصميم بيعيش', th1:'المتغير', th2:'الحد الأدنى', th3:'عندك',
+    year:'السنة كلها', inputs:'التصميم', week:'ليه؟ الكسوف والميل',
+    cap1:'الشحن (أزرق) والحرارة (برتقالي) على ٣٦٥ يوم. المناطق الغامقة مواسم كسوف طويلة.',
+    cap2:'نسبة الكسوف (أزرق) وزاوية بيتا (برتقالي) على السنة. موسم الكسوف بيبدأ وينتهي فجأة لما بيتا يعدي ٦٧ درجة.',
+    limits:'الحدود الصادقة', oneOrbit:'دورة واحدة، بالدقايق',
+    foot:'مشروع مفتوح المصدر · <a href="https://github.com/shenoudaemad/eclipse-season">الكود على GitHub</a> · رخصة MIT',
+    batt:'أقل بطارية', array:'أصغر لوح', heater:'مدى السخان اللي بيعيش',
+    never:'مفيش قيمة بتعيش', computing:'بحسب…',
+    lSoc:'الشحن', lTemp:'الحرارة', lEclipse:'كسوف',
+    why:'اللي مش بديهي: السخان بياخد من نفس البطارية اللي بتشغّل القمر. سخان أقوى = دفا أكتر، بس شحن أقل. ولوح أكبر = شحن أكتر، بس امتصاص شمس أكتر وسخونة أعلى. النتيجة إن التصميم بيعيش في نافذة ضيقة.',
+    ok:'سنة كاملة', failBatt:'بطارية فاضية', failCold:'برد تحت الحد', failHot:'حر فوق الحد'
+  },
+  en: {
+    title:'eclipse season', lang:'العربية', dir:'ltr',
+    lede:'A small satellite at 550 km. In eclipse season it spends 35 minutes of every orbit in Earth\'s shadow: the battery drains, the temperature falls, and the heaters draw from the same battery. The question: does it survive the year, or die in June?',
+    yes:'survives', no:'dies',
+    yesSub:'a full year, tightest on day {d}', noSub:'fails on day {d}',
+    soc:'lowest state of charge', temp:'coldest point', tempmax:'hottest point', day:'day it fails',
+    size:'the smallest design that survives', th1:'Lever', th2:'Minimum', th3:'You have',
+    year:'the whole year', inputs:'the design', week:'why: eclipse and beta angle',
+    cap1:'State of charge (blue) and temperature (orange) across 365 days. Dark bands are long eclipse seasons.',
+    cap2:'Eclipse fraction (blue) and beta angle (orange) across the year. The eclipse season starts and ends abruptly as beta crosses about 67 degrees.',
+    limits:'Honest limits',
+    foot:'Open source · <a href="https://github.com/shenoudaemad/eclipse-season">code on GitHub</a> · MIT licence',
+    batt:'smallest battery', array:'smallest array', heater:'heater range that survives',
+    never:'no value survives', computing:'sizing…',
+    lSoc:'charge', lTemp:'temperature', lEclipse:'eclipse',
+    why:'What is not obvious: the heater draws from the same battery that runs the spacecraft. A stronger heater is warmer but leaves less charge. A bigger array charges more but absorbs more sunlight and runs hotter. The design only survives inside a narrow window.',
+    ok:'a full year', failBatt:'battery empty', failCold:'too cold', failHot:'too hot'
+  }
+};
+
+var LIMITS = {
+  ar:[
+    'مدار دائري بس. مفيش شذوذ، ولا مانورات، ولا تغيير في الارتفاع مع الوقت.',
+    'الحرارة عقدة واحدة (lumped): القمر كله درجة حرارة واحدة. الأقمار الحقيقية فيها أسطح بدرجات مختلفة، والفرق ده مهم.',
+    'الظل أسطواني: الأرض مش كروية بالكامل، والغلاف الجوي بيضيف شوية ضوء في الكسوف. الفرق صغير بس موجود.',
+    'الشمس افتراضية: ١٣٦١ وات/م² ثابتة، من غير دورة نشاط شمسي ولا زاوية سقوط حقيقية على اللوح.',
+    'البطارية مثالية: مفيش شيخوخة، ولا حد أدنى للتيار، ولا حد لسرعة الشحن في البرد.',
+    'السخان مفتاح تشغيل/إيقاف بدرجة حرارة واحدة، مش متحكم تناسبي.',
+    'الأرقام الافتراضية افتراضات معلنة، مش تصميم حقيقي ولا مواصفات مكوّن.'
+  ],
+  en:[
+    'Circular orbit only. No eccentricity, no manoeuvres, no altitude decay.',
+    'The temperature is one lumped node: the whole satellite is one temperature. Real spacecraft have surfaces at different temperatures, and that difference matters.',
+    'Cylindrical shadow: Earth is not a perfect sphere and the atmosphere adds some light in eclipse. The error is small but real.',
+    'Constant sun at 1361 W/m², with no solar cycle and no real incidence angle on the array beyond cos(beta).',
+    'An ideal battery: no ageing, no minimum current, no charge limit when cold.',
+    'The heater is a single on/off thermostat at one temperature, not a proportional controller.',
+    'Every default is a stated assumption, not a real design or a component datasheet.'
+  ]
+};
+
+var CONTROLS = [
+  {k:'alt_km', min:300, max:800, step:10, unit:'km', ar:'الارتفاع', en:'altitude'},
+  {k:'inc_deg', min:0, max:120, step:0.1, unit:'°', ar:'الميل', en:'inclination'},
+  {k:'ltan_h', min:6, max:18, step:0.5, unit:'h', ar:'توقيت العقدة', en:'LTAN'},
+  {k:'area_m2', min:0.02, max:0.4, step:0.005, unit:'m²', ar:'مساحة اللوح', en:'array area', dec:3},
+  {k:'load_w', min:2, max:25, step:0.5, unit:'W', ar:'حمل الشمس', en:'sunlit load'},
+  {k:'load_eclipse_w', min:1, max:25, step:0.5, unit:'W', ar:'حمل الكسوف', en:'eclipse load'},
+  {k:'batt_wh', min:5, max:120, step:1, unit:'Wh', ar:'البطارية', en:'battery'},
+  {k:'area_rad', min:0.05, max:0.5, step:0.01, unit:'m²', ar:'مساحة الإشعاع', en:'radiating area', dec:2},
+  {k:'emissivity', min:0.3, max:0.95, step:0.01, unit:'', ar:'الانبعاثية', en:'emissivity', dec:2},
+  {k:'heater_w', min:0, max:20, step:0.5, unit:'W', ar:'السخان', en:'heater'},
+  {k:'t_min_c', min:-40, max:10, step:1, unit:'°C', ar:'حد البرد', en:'cold limit'}
+];
+
+var PRESETS = [
+  {ar:'التصميم الافتراضي', en:'default design', p:{}},
+  {ar:'بطارية أكبر', en:'bigger battery', p:{batt_wh:60}},
+  {ar:'سخان أقوى', en:'stronger heater', p:{heater_w:10}},
+  {ar:'لوح أكبر', en:'bigger array', p:{area_m2:0.24}},
+  {ar:'مدار قطبي ٩٨°', en:'polar 98°', p:{inc_deg:98, ltan_h:12}},
+  {ar:'مدار منخفض ٤٠٠', en:'low 400 km', p:{alt_km:400}}
+];
+
+var state = {};
+E && Object.keys(E.DEFAULTS).forEach(function(k){ state[k] = E.DEFAULTS[k]; });
+var sizingBusy = false;
+
+function fmt(v, d){
+  if (v === null || v === undefined || !isFinite(v)) return '–';
+  return v.toLocaleString('en-US', {minimumFractionDigits:d===undefined?0:d, maximumFractionDigits:d===undefined?0:d});
+}
+
+function buildControls(){
+  var host = $('controls');
+  host.innerHTML = '';
+  CONTROLS.forEach(function(c){
+    var wrap = document.createElement('div');
+    wrap.className = 'ctl';
+    var id = 'c-' + c.k;
+    wrap.innerHTML = '<label for="'+id+'"><span>'+c.ar+' · '+c.en+'</span><b id="'+id+'-v"></b></label>' +
+      '<input type="range" id="'+id+'" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'">';
+    host.appendChild(wrap);
+    var input = wrap.querySelector('input');
+    input.value = state[c.k];
+    input.addEventListener('input', function(){
+      state[c.k] = parseFloat(input.value);
+      render();
+    });
+  });
+}
+
+function showControlValues(){
+  CONTROLS.forEach(function(c){
+    var el = $('c-' + c.k + '-v');
+    if (!el) return;
+    var d = c.dec !== undefined ? c.dec : (c.step < 1 ? 1 : 0);
+    el.innerHTML = '<bdi dir="ltr">' + fmt(state[c.k], d) + (c.unit ? ' ' + c.unit : '') + '</bdi>';
+  });
+}
+
+function render(){
+  if (!E) return;
+  var T = I18N[lang];
+  var r = E.simulateYear(state, 365, 120);
+  showControlValues();
+
+  var v = $('verdict'), pill = $('verdict-pill');
+  if (r.survives) {
+    v.className = 'answer ok';
+    v.innerHTML = T.yes + '<small>' + T.yesSub.replace('{d}', fmt(r.minSocDay)) + '</small>';
+    pill.className = 'pill p-ok'; pill.textContent = T.ok;
+  } else {
+    v.className = 'answer bad';
+    var failDay = r.minSocDay;
+    var m = /day (\d+)/.exec(r.reasons.join(' '));
+    if (m) failDay = parseInt(m[1], 10);
+    v.innerHTML = T.no + '<small>' + T.noSub.replace('{d}', fmt(failDay)) + '</small>';
+    pill.className = 'pill p-bad';
+    pill.textContent = r.reasons.some(function(x){return x.indexOf('battery')===0;}) ? T.failBatt
+      : (r.reasons.some(function(x){return x.indexOf('too cold')===0;}) ? T.failCold : T.failHot);
+  }
+
+  $('v-soc').textContent = (r.minSoc * 100).toFixed(1);
+  $('v-tmin').textContent = r.minTemp.toFixed(1);
+  $('v-tmax').textContent = r.maxTemp.toFixed(1);
+  $('v-day').textContent = r.survives ? '–' : fmt(parseInt((/day (\d+)/.exec(r.reasons.join(' ')) || [0,0])[1], 10));
+
+  drawYear(r);
+  drawWeek(r);
+
+  if (!sizingBusy) {
+    sizingBusy = true;
+    setTimeout(function(){
+      updateSizing(r);
+      sizingBusy = false;
+    }, 30);
+  }
+}
+
+function updateSizing(r){
+  var T = I18N[lang];
+  var batt = E.minBattery(state);
+  var arr = E.minArray(state);
+  var hw = E.heaterWindow(state);
+  var rows = [
+    {label:T.batt, need:batt, have:state.batt_wh, unit:'Wh', dec:1},
+    {label:T.array, need:arr, have:state.area_m2, unit:'m²', dec:3},
+    {label:T.heater, need:(hw[0]===null?null:null), special:(hw[0]===null?T.never:(fmt(hw[0],0)+'–'+fmt(hw[1],0)+' W')), have:state.heater_w, unit:'W', dec:1}
+  ];
+  var body = $('sizebody');
+  body.innerHTML = '';
+  rows.forEach(function(row){
+    var tr = document.createElement('tr');
+    var need;
+    if (row.special !== undefined) need = row.special;
+    else need = row.need === null ? T.never : '<bdi dir="ltr">' + fmt(row.need, row.dec) + ' ' + row.unit + '</bdi>';
+    tr.innerHTML = '<td>' + row.label + '</td><td class="n">' + need + '</td><td class="n"><bdi dir="ltr">' +
+      fmt(row.have, row.dec) + ' ' + row.unit + '</bdi></td>';
+    body.appendChild(tr);
+  });
+  $('why').textContent = T.why;
+}
+
+function setupCanvas(cv, hCss){
+  var dpr = window.devicePixelRatio || 1;
+  var w = cv.clientWidth || 600;
+  cv.width = Math.round(w * dpr);
+  cv.height = Math.round(hCss * dpr);
+  cv.style.height = hCss + 'px';
+  var ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return {ctx:ctx, w:w, h:hCss};
+}
+
+function drawYear(r){
+  var cv = $('c1');
+  var box = setupCanvas(cv, 330);
+  var ctx = box.ctx;
+  var pad = {l:44, r:46, t:12, b:26};
+  var w = box.w - pad.l - pad.r, h = box.h - pad.t - pad.b;
+  ctx.clearRect(0, 0, box.w, box.h);
+  ctx.font = '11px "Segoe UI",Tahoma,sans-serif';
+
+  var socMin = 0, socMax = 100;
+  var tMin = Math.min.apply(null, r.temp), tMax = Math.max.apply(null, r.temp);
+  tMin = Math.floor(tMin / 10) * 10 - 5; tMax = Math.ceil(tMax / 10) * 10 + 5;
+  var X = function(d){ return pad.l + (d - 1) / 364 * w; };
+  var Ys = function(v){ return pad.t + (1 - v / 100) * h; };
+  var Yt = function(v){ return pad.t + (1 - (v - tMin) / (tMax - tMin)) * h; };
+
+  // eclipse bands
+  var i, x0, x1, inBand = false;
+  for (i = 0; i < r.days.length; i++) {
+    var deep = r.eclipse[i] > 0.2;
+    if (deep && !inBand) { x0 = X(r.days[i]); inBand = true; }
+    if (!deep && inBand) { x1 = X(r.days[i]); inBand = false;
+      ctx.fillStyle = 'rgba(90,200,250,0.07)';
+      ctx.fillRect(x0, pad.t, Math.max(1, x1 - x0), h); }
+  }
+  if (inBand) { ctx.fillStyle = 'rgba(90,200,250,0.07)'; ctx.fillRect(x0, pad.t, Math.max(1, X(r.days[r.days.length-1]) - x0), h); }
+
+  // grid
+  ctx.strokeStyle = '#22303f'; ctx.lineWidth = 1;
+  for (i = 0; i <= 4; i++) {
+    var y = pad.t + h * i / 4;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + w, y); ctx.stroke();
+    ctx.fillStyle = '#8ea3b8'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    ctx.fillText(Math.round(100 - 25 * i) + '%', pad.l - 6, y);
+    ctx.textAlign = 'left';
+    ctx.fillText(Math.round(tMax - (tMax - tMin) * i / 4) + '°', pad.l + w + 6, y);
+  }
+  var months = [1, 32, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335];
+  months.forEach(function(d){
+    ctx.strokeStyle = '#1a2532';
+    ctx.beginPath(); ctx.moveTo(X(d), pad.t); ctx.lineTo(X(d), pad.t + h); ctx.stroke();
+    ctx.fillStyle = '#5f7285'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.fillText(String(Math.round(d / 30.4) + 1), X(d), pad.t + h + 6);
+  });
+
+  // temperature
+  ctx.strokeStyle = '#ff9f45'; ctx.lineWidth = 1.6; ctx.beginPath();
+  r.temp.forEach(function(v, i){ var x = X(r.days[i]), y = Yt(v); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+  ctx.stroke();
+  // soc
+  ctx.strokeStyle = '#5ac8fa'; ctx.lineWidth = 2; ctx.beginPath();
+  r.soc.forEach(function(v, i){ var x = X(r.days[i]), y = Ys(v * 100); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+  ctx.stroke();
+
+  // mark the minimum
+  var md = r.minSocDay, mi = Math.max(0, Math.min(r.days.length - 1, md - r.days[0]));
+  ctx.fillStyle = '#5ac8fa';
+  ctx.beginPath(); ctx.arc(X(r.days[mi]), Ys(r.soc[mi] * 100), 4.5, 0, Math.PI * 2); ctx.fill();
+
+  var lg = $('legend');
+  lg.innerHTML = '<span><i style="background:#5ac8fa"></i>' + I18N[lang].lSoc + '</span>' +
+                 '<span><i style="background:#ff9f45"></i>' + I18N[lang].lTemp + '</span>' +
+                 '<span><i style="background:rgba(90,200,250,0.25)"></i>' + I18N[lang].lEclipse + '</span>';
+}
+
+function drawWeek(r){
+  var cv = $('c2');
+  var box = setupCanvas(cv, 260);
+  var ctx = box.ctx;
+  var pad = {l:44, r:46, t:12, b:26};
+  var w = box.w - pad.l - pad.r, h = box.h - pad.t - pad.b;
+  ctx.clearRect(0, 0, box.w, box.h);
+  ctx.font = '11px "Segoe UI",Tahoma,sans-serif';
+  var X = function(d){ return pad.l + (d - 1) / 364 * w; };
+  var Yb = function(v){ return pad.t + (1 - (v + 90) / 180) * h; };
+  var Ye = function(v){ return pad.t + (1 - v / 0.4) * h; };
+
+  ctx.strokeStyle = '#22303f'; ctx.lineWidth = 1;
+  for (var i = 0; i <= 4; i++) {
+    var y = pad.t + h * i / 4;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + w, y); ctx.stroke();
+    ctx.fillStyle = '#8ea3b8'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    ctx.fillText(Math.round(90 - 45 * i) + '°', pad.l - 6, y);
+    ctx.textAlign = 'left';
+    ctx.fillText(Math.round((0.4 - 0.1 * i) * 100) + '%', pad.l + w + 6, y);
+  }
+  var months = [1, 32, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335];
+  months.forEach(function(d){
+    ctx.strokeStyle = '#1a2532';
+    ctx.beginPath(); ctx.moveTo(X(d), pad.t); ctx.lineTo(X(d), pad.t + h); ctx.stroke();
+    ctx.fillStyle = '#5f7285'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.fillText(String(Math.round(d / 30.4) + 1), X(d), pad.t + h + 6);
+  });
+
+  // eclipse fraction as a filled area
+  ctx.beginPath();
+  ctx.moveTo(X(r.days[0]), pad.t + h);
+  r.eclipse.forEach(function(v, i){ ctx.lineTo(X(r.days[i]), Ye(v)); });
+  ctx.lineTo(X(r.days[r.days.length - 1]), pad.t + h);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(90,200,250,0.22)';
+  ctx.fill();
+  ctx.strokeStyle = '#5ac8fa'; ctx.lineWidth = 1.6; ctx.stroke();
+
+  // beta angle
+  ctx.strokeStyle = '#ff9f45'; ctx.lineWidth = 1.6; ctx.beginPath();
+  r.beta.forEach(function(v, i){ var x = X(r.days[i]), y = Yb(v); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+  ctx.stroke();
+}
+
+function applyLang(){
+  var T = I18N[lang];
+  document.documentElement.lang = lang;
+  document.documentElement.dir = T.dir;
+  $('lang').textContent = T.lang;
+  $('t-title').textContent = T.title;
+  $('t-lede').textContent = T.lede;
+  $('t-soc').textContent = T.soc;
+  $('t-temp').textContent = T.temp;
+  $('t-tempmax').textContent = T.tempmax;
+  $('t-day').textContent = T.day;
+  $('t-size').textContent = T.size;
+  $('t-th1').textContent = T.th1;
+  $('t-th2').textContent = T.th2;
+  $('t-th3').textContent = T.th3;
+  $('t-year').textContent = T.year;
+  $('t-inputs').textContent = T.inputs;
+  $('t-week').textContent = T.week;
+  $('t-cap1').textContent = T.cap1;
+  $('t-cap2').textContent = T.cap2;
+  $('t-limits').textContent = T.limits;
+  $('t-foot').innerHTML = T.foot;
+  CONTROLS.forEach(function(c){
+    var lab = document.querySelector('label[for="c-' + c.k + '"] span');
+    if (lab) lab.textContent = (lang === 'ar' ? c.ar + ' · ' + c.en : c.en + ' · ' + c.ar);
+  });
+  var ul = $('limits-list');
+  ul.innerHTML = '';
+  LIMITS[lang].forEach(function(t){
+    var li = document.createElement('li');
+    li.textContent = t;
+    ul.appendChild(li);
+  });
+  render();
+}
+
+var q = (location.search.match(/[?&]lang=(ar|en)/) || [])[1];
+if (q) lang = q;
+$('lang').addEventListener('click', function(){
+  lang = lang === 'ar' ? 'en' : 'ar';
+  applyLang();
+});
+window.addEventListener('resize', function(){ render(); });
+
+buildControls();
+applyLang();
+})();
+
+</script>
+</body>
+</html>
